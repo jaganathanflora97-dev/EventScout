@@ -97,6 +97,24 @@
       card.hidden = box.checked && !card.textContent.endsWith("Upcoming");
     });
   };
+    document.querySelectorAll(".card").forEach((card, i) => {
+    const [id, title, date] = events[i];
+    const start = new Date(date.replace(",", "") + " GMT+0530");
+    if (isNaN(start)) return;
+    const stamp = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//EventScout//EN",
+      "BEGIN:VEVENT", "UID:" + id, "DTSTAMP:" + stamp(new Date()),
+      "DTSTART:" + stamp(start),
+      "SUMMARY:" + title.replace(/[\\;,]/g, "\\$&"),
+      "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    const link = document.createElement("a");
+    link.textContent = "Add to calendar";
+    link.href = "data:text/calendar," + encodeURIComponent(ics);
+    link.download = "event.ics";
+    card.insertBefore(link, card.querySelector("p"));
+  });
 </script>
 </body>
 </html>
