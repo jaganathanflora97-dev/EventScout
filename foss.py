@@ -1,0 +1,71 @@
+import json
+import sqlite3
+import time
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime
+from bs4 import BeautifulSoup
+
+URL = "https://fossunited.org/events/timeline/rss"
+ATOM = "{http://www.w3.org/2005/Atom}"
+
+def download():
+    req = urllib.request.Request(URL, headers={"User-Agent": "EventScout student project"})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return r.read()
+        except OSError as e:
+            print("Failed:", e)
+            time.sleep(5 * (attempt + 1))
+    raise SystemExit("Site not reachable. Old data kept.")
+
+def field(lines, name):
+    for i, line in enumerate(lines):
+        if line.startswith(name + ":"):
+            value = line[len(name) + 1:].strip()
+            if value:
+                return value
+            if i + 1 < len(lines):
+                return lines[i + 1]
+    return "Unknown"
+
+root = ET.fromstring(download().strip())
+items = root.findall(ATOM + "entry")
+if not items:
+    raise SystemExit("No events found. Old data kept.")
+
+db = sqlite3.connect("events.db")
+db.execute("""CREATE TABLE IF NOT EXISTS events (
+    event_id TEXT PRIMARY KEY, title TEXT, date TEXT, mode TEXT)""")
+db.execute("""CREATE TABLE IF NOT EXISTS history (
+    event_id TEXT, old_value TEXT, new_value TEXT,
+    changed_at TEXT DEFAULT CURRENT_TIMESTAMP)""")
+
+for item in items:
+    tag = item.find(ATOM + "link")
+    link = tag.get("href") if tag is not None else item.findtext(ATOM + "id")
+    if not link:
+        print("Skipped one event without link")
+        continue
+    html = item.findtext(ATOM + "content") or ""
+    lines = BeautifulSoup(html, "html.parser").get_text("\n", strip=True).split("\n")
+    new = (link.strip(), (item.findtext(ATOM + "title") or "Unknown").strip(),
+           field(lines, "Start"), field(lines, "Location"))
+    old = db.execute("SELECT * FROM events WHERE event_id=?", (new[0],)).fetchone()
+    if old is None:
+        print("NEW:", new[1], "|", new[2], "|", new[3])
+    elif old != new:
+        print("CHANGED:", new[1])
+        db.execute("INSERT INTO history (event_id, old_value, new_value) VALUES (?, ?, ?)",
+                   (new[0], str(old), str(new)))
+    db.execute("INSERT OR REPLACE INTO events VALUES (?, ?, ?, ?)", new)
+db.commit()
+
+rows = db.execute("SELECT * FROM events WHERE event_id LIKE 'http%'").fetchall()
+checked = datetime.now().strftime("%d %b %Y, %H:%M")
+with open("data.js", "w", encoding="utf-8") as f:
+    f.write("const events = " + json.dumps(rows) + ";\n")
+    f.write("const checked = " + json.dumps(checked) + ";\n")
+db.close()
+print("Done:", len(items), "events")
