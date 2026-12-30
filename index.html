@@ -85,5 +85,18 @@
       });
     };
   </script>
+  <script>
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.style.width = "auto";
+  const label = document.createElement("label");
+  label.append(box, " Upcoming events only");
+  document.getElementById("list").before(label);
+  box.onchange = () => {
+    document.querySelectorAll(".card").forEach(card => {
+      card.hidden = box.checked && !card.textContent.endsWith("Upcoming");
+    });
+  };
+</script>
 </body>
 </html>
