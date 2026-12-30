@@ -25,7 +25,56 @@
       const h = document.createElement("h3");
       h.textContent = title;
       const p = document.createElement("p");
-      p.textContent = date + " | " + mode;
+      const day = new Date(date.split(",")[0]);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      let status = "Date unknown";
+      if (!isNaN(day)) status = day > today ? "Upcoming" : day < today ? "Passed" : "Today";
+      p.textContent = date + " | " + mode + " | " + status;
+      card.append(h, p);
+      document.getElementById("list").append(card);
+    });
+    document.getElementById("search").oninput = function () {
+      const text = this.value.toLowerCase();
+      document.querySelectorAll(".card").forEach(card => {
+        card.style.display = card.textContent.toLowerCase().includes(text) ? "" : "none";
+      });
+    };
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EventScout</title>
+  <style>
+    body { font-family: Arial; max-width: 600px; margin: auto; padding: 16px; }
+    .card { border: 1px solid #ccc; border-radius: 8px; padding: 12px; margin-top: 12px; }
+    input { width: 100%; padding: 8px; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <h1>EventScout</h1>
+  <p id="checked"></p>
+  <input id="search" placeholder="Search events...">
+  <div id="list"></div>
+
+  <script src="data.js"></script>
+  <script>
+    document.getElementById("checked").textContent = "Last checked: " + checked;
+    events.forEach(([id, title, date, mode]) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      const h = document.createElement("h3");
+      h.textContent = title;
+      const p = document.createElement("p");
+      const day = new Date(date.split(",")[0]);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      let status = "Date unknown";
+      if (!isNaN(day)) status = day > today ? "Upcoming" : day < today ? "Passed" : "Today";
+      p.textContent = date + " | " + mode + " | " + status;
       card.append(h, p);
       document.getElementById("list").append(card);
     });
