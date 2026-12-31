@@ -62,9 +62,14 @@
       const start = new Date(date.replace(",", "") + " GMT+0530");
       if (isNaN(start)) return;
       const stamp = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
+            const ymd = d => "" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+      const stop = new Date(endText.replace(",", "") + " GMT+0530");
+      const when = row[7] === "confstech"
+        ? ["DTSTART;VALUE=DATE:" + ymd(day), "DTEND;VALUE=DATE:" + ymd(new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1))]
+        : ["DTSTART:" + stamp(start), ...(stop > start ? ["DTEND:" + stamp(stop)] : [])];
       const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//EventScout//EN",
         "BEGIN:VEVENT", "UID:" + id, "DTSTAMP:" + stamp(new Date()),
-        "DTSTART:" + stamp(start), "SUMMARY:" + title.replace(/[\\;,]/g, "\\$&"),
+                "DTSTART:" + stamp(start), "SUMMARY:" + title.replace(/[\\;,]/g, "\\$&"),
         "END:VEVENT", "END:VCALENDAR"].join("\r\n");
       const link = add(card, "a", "Add to calendar");
       link.href = "data:text/calendar," + encodeURIComponent(ics);
@@ -111,6 +116,27 @@
       ? "🔔 Recent changes: " + changes.map(c => c[0] + " (" + c[1] + " UTC)").join(", ")
       : "🔔 No recent changes";
     document.getElementById("list").before(alertBox);
+  </script>
+    <script>
+    document.querySelectorAll(".card").forEach((card, i) => {
+      const link = card.querySelector("a[download]");
+      if (!link) return;
+      const row = events[i];
+      const start = new Date(row[2].replace(",", "") + " GMT+0530");
+      const end = new Date((row[4] || row[2]).replace(",", "") + " GMT+0530");
+      if (isNaN(start) || isNaN(end)) return;
+      const utc = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
+      const ymd = d => "" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+      let when = "DTSTART:" + utc(start) + (end > start ? "\r\nDTEND:" + utc(end) : "");
+      if (row[7] === "confstech") {
+        const next = new Date(row[4].split(",")[0]);
+        next.setDate(next.getDate() + 1);
+        when = "DTSTART;VALUE=DATE:" + ymd(new Date(row[2].split(",")[0])) + "\r\nDTEND;VALUE=DATE:" + ymd(next);
+      }
+      const head = "data:text/calendar,";
+      const ics = decodeURIComponent(link.getAttribute("href").slice(head.length));
+      link.href = head + encodeURIComponent(ics.replace(/DTSTART[^\r\n]*/, when));
+    });
   </script>
 </body>
 </html>
