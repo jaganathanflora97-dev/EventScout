@@ -42,6 +42,12 @@ db.execute("""CREATE TABLE IF NOT EXISTS history (
     event_id TEXT, old_value TEXT, new_value TEXT,
     changed_at TEXT DEFAULT CURRENT_TIMESTAMP)""")
 
+# add the new columns once
+have = [row[1] for row in db.execute("PRAGMA table_info(events)")]
+for col in ("end_at", "organizer", "category"):
+    if col not in have:
+        db.execute(f"ALTER TABLE events ADD COLUMN {col} TEXT")
+
 for item in items:
     tag = item.find(ATOM + "link")
     link = tag.get("href") if tag is not None else item.findtext(ATOM + "id")
@@ -51,7 +57,8 @@ for item in items:
     html = item.findtext(ATOM + "content") or ""
     lines = BeautifulSoup(html, "html.parser").get_text("\n", strip=True).split("\n")
     new = (link.strip(), (item.findtext(ATOM + "title") or "Unknown").strip(),
-           field(lines, "Start"), field(lines, "Location"))
+           field(lines, "Start"), field(lines, "Location"),
+           field(lines, "End"), field(lines, "Chapter"), field(lines, "Type"))
     old = db.execute("SELECT * FROM events WHERE event_id=?", (new[0],)).fetchone()
     if old is None:
         print("NEW:", new[1], "|", new[2], "|", new[3])
@@ -59,7 +66,7 @@ for item in items:
         print("CHANGED:", new[1])
         db.execute("INSERT INTO history (event_id, old_value, new_value) VALUES (?, ?, ?)",
                    (new[0], str(old), str(new)))
-    db.execute("INSERT OR REPLACE INTO events VALUES (?, ?, ?, ?)", new)
+    db.execute("INSERT OR REPLACE INTO events VALUES (?, ?, ?, ?, ?, ?, ?)", new)
 db.commit()
 
 rows = db.execute("SELECT * FROM events WHERE event_id LIKE 'http%'").fetchall()
