@@ -44,7 +44,8 @@ db.execute("""CREATE TABLE IF NOT EXISTS history (
 
 # add the new columns once
 have = [row[1] for row in db.execute("PRAGMA table_info(events)")]
-for col in ("end_at", "organizer", "category"):
+for col in ("end_at", "organizer", "category", "source_id",
+            "city", "timezone", "registration_url", "delivery"):
     if col not in have:
         db.execute(f"ALTER TABLE events ADD COLUMN {col} TEXT")
 
@@ -62,11 +63,25 @@ for item in items:
     old = db.execute("SELECT * FROM events WHERE event_id=?", (new[0],)).fetchone()
     if old is None:
         print("NEW:", new[1], "|", new[2], "|", new[3])
-    elif old != new:
+    elif old[:7] != new:
         print("CHANGED:", new[1])
         db.execute("INSERT INTO history (event_id, old_value, new_value) VALUES (?, ?, ?)",
-                   (new[0], str(old), str(new)))
-    db.execute("INSERT OR REPLACE INTO events VALUES (?, ?, ?, ?, ?, ?, ?)", new)
+                   (new[0], str(old[:7]), str(new)))
+    db.execute("""INSERT INTO events
+        (event_id, title, date, mode, end_at, organizer, category)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(event_id) DO UPDATE SET
+        title=excluded.title, date=excluded.date, mode=excluded.mode,
+        end_at=excluded.end_at, organizer=excluded.organizer,
+        category=excluded.category""", new)
+
+    place = new[3]
+    cities = ["Mangalore", "Tumkur", "Noida", "Delhi", "Chennai", "Madurai", "Bengaluru"]
+    delivery = "Online" if "online" in place.lower() else "Unknown" if place in ("TBA", "Unknown") else "Offline"
+    city = next((c for c in cities if c.lower() in place.lower()), "Unknown")
+    db.execute("""UPDATE events SET source_id=?, city=?, timezone=?,
+        registration_url=?, delivery=? WHERE event_id=?""",
+        ("fossunited", city, "Asia/Kolkata", new[0], delivery, new[0]))
 db.commit()
 
 rows = db.execute("SELECT * FROM events WHERE event_id LIKE 'http%'").fetchall()
