@@ -48,7 +48,7 @@
 
       const card = add(document.getElementById("list"), "div", "", "card");
       card.dataset.status = status;
-      card.dataset.online = /online/i.test(mode);
+      card.dataset.online = mode === "TBA" ? "unknown" : /online/i.test(mode);
       const icon = /code|hack/i.test(title) ? "🚀" : /meetup/i.test(title) ? "🤝" : /foss/i.test(title) ? "💻" : "🎯";
       add(card, "div", icon, "icon");
       add(card, "h3", title.split("|")[0].trim());
