@@ -45,7 +45,7 @@
       const end = new Date(endText.split(",")[0]);
       let status = "Date unknown";
       if (!isNaN(day)) status = day > today ? "Upcoming" : end < today ? "Passed" : "Ongoing";
-
+      if (/cancell?ed/i.test(title)) status = "Cancelled";
       const card = add(document.getElementById("list"), "div", "", "card");
       card.dataset.status = status;
       card.dataset.online = mode === "TBA" ? "unknown" : /online/i.test(mode);
@@ -55,7 +55,10 @@
       add(card, "p", "📅 " + date);
       add(card, "p", "📍 " + mode);
       add(card, "p", "⏳ " + status);
-
+      const more = add(card, "a", "View event");
+      more.href = id;
+      more.target = "_blank";
+      card.append(" ");
       const start = new Date(date.replace(",", "") + " GMT+0530");
       if (isNaN(start)) return;
       const stamp = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
@@ -89,6 +92,18 @@
         show();
       };
     });
+  </script>
+    <style>.card a { margin-top: 6px; }</style>
+  <script>
+    const pick = document.createElement("select");
+    ["All topics", ...new Set(events.map(e => e[6] || "Unknown"))].forEach(t => pick.add(new Option(t)));
+    document.getElementById("filters").append(pick);
+    pick.onchange = () => {
+      document.querySelectorAll(".card").forEach((card, i) => {
+        const same = (events[i][6] || "Unknown") === pick.value;
+        card.style.display = pick.selectedIndex === 0 || same ? "" : "none";
+      });
+    };
   </script>
 </body>
 </html>
