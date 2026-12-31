@@ -105,5 +105,12 @@
       });
     };
   </script>
+    <script>
+    const alertBox = document.createElement("p");
+    alertBox.textContent = changes.length
+      ? "🔔 Recent changes: " + changes.map(c => c[0] + " (" + c[1] + " UTC)").join(", ")
+      : "🔔 No recent changes";
+    document.getElementById("list").before(alertBox);
+  </script>
 </body>
 </html>

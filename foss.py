@@ -1,4 +1,5 @@
 import json
+import ast
 import sqlite3
 import time
 import urllib.request
@@ -103,5 +104,9 @@ checked = datetime.now().strftime("%d %b %Y, %H:%M")
 with open("data.js", "w", encoding="utf-8") as f:
     f.write("const events = " + json.dumps(rows) + ";\n")
     f.write("const checked = " + json.dumps(checked) + ";\n")
+    changes = []
+    for new_value, changed_at in db.execute("SELECT new_value, changed_at FROM history ORDER BY changed_at DESC LIMIT 5"):
+        changes.append([ast.literal_eval(new_value)[1], changed_at])
+    f.write("const changes = " + json.dumps(changes) + ";\n")
 db.close()
 print("Done:", len(items), "events")
