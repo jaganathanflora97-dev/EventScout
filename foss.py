@@ -85,6 +85,20 @@ for item in items:
 db.commit()
 
 rows = db.execute("SELECT * FROM events WHERE event_id LIKE 'http%'").fetchall()
+
+# hide duplicate events: same name and same date
+seen = set()
+unique = []
+for row in rows:
+    name = "".join(ch for ch in row[1].split("|")[0].lower() if ch.isalnum())
+    day = row[2].split(",")[0].lstrip("0")
+    if (name, day) in seen:
+        print("DUPLICATE hidden:", row[1])
+        continue
+    seen.add((name, day))
+    unique.append(row)
+rows = unique
+
 checked = datetime.now().strftime("%d %b %Y, %H:%M")
 with open("data.js", "w", encoding="utf-8") as f:
     f.write("const events = " + json.dumps(rows) + ";\n")
