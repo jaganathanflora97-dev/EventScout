@@ -1,33 +1,29 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EventScout</title>
 <style>
-body { font-family: Arial; margin: 0; background: linear-gradient(135deg, #fde2ff, #e0f0ff, #dcfff4); color: #111c35; text-align: center; }
-.hero { background: linear-gradient(120deg, #6a11cb, #d6249f, #ff7a18); color: white; padding: 50px 16px; }
-.hero h1 { font-size: 36px; margin-top: 0; }
-h2 { color: #6a11cb; }
-input { padding: 10px; border: 1px solid #d6249f; border-radius: 6px; box-sizing: border-box; }
-button, .card a { background: linear-gradient(90deg, #6a11cb, #d6249f); color: white; border: 0; border-radius: 24px; padding: 10px 16px; margin: 4px; font-weight: bold; cursor: pointer; }
-#filters button.active { background: #ff7a18; }
+body { font-family: Arial; margin: 0; background: #f7f5ff; color: #111c35; text-align: center; }
+.hero { background: linear-gradient(135deg, #111c35, #25536b); color: white; padding: 50px 16px; }
+.hero h1 { font-size: 38px; margin-top: 0; }
+input { padding: 10px; border: 1px solid #39c9b8; border-radius: 6px; box-sizing: border-box; }
+button, select, .card a { background: #39c9b8; color: #111c35; border: 0; border-radius: 24px; padding: 10px 16px; margin: 4px; font-weight: bold; cursor: pointer; }
+#filters button.active { background: #111c35; color: white; }
 #list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; max-width: 1200px; margin: 20px auto; padding: 0 16px; text-align: left; }
 @media (max-width: 1000px) { #list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 600px) { #list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
-.card { background: white; border-top: 6px solid #d6249f; border-radius: 14px; padding: 14px; box-shadow: 0 8px 24px #0000000f; overflow-wrap: anywhere; }
-.card:nth-child(5n+2) { border-color: #ff7a18; background: #fff4e8; }
-.card:nth-child(5n+3) { border-color: #11998e; background: #eafff6; }
-.card:nth-child(5n+4) { border-color: #2575fc; background: #ebf3ff; }
-.card:nth-child(5n+5) { border-color: #f7b500; background: #fffbe6; }
+.card { background: white; border-radius: 14px; padding: 16px; box-shadow: 0 8px 24px #0000000f; overflow-wrap: anywhere; }
 .card[hidden] { display: none; }
+.icon { display: inline-block; background: #eee9ff; border-radius: 12px; padding: 8px; font-size: 32px; }
 .card a { display: block; text-align: center; text-decoration: none; margin: 8px 0 0; }
-.icon { font-size: 32px; }
-dialog { border: 1px solid #d6249f; border-radius: 12px; padding: 24px; text-align: center; max-width: 280px; }
+dialog { border: 1px solid #39c9b8; border-radius: 12px; padding: 24px; text-align: center; max-width: 280px; }
 dialog::backdrop { background: #0009; }
 dialog input { width: 100%; margin: 6px 0; }
-footer { background: linear-gradient(120deg, #2b1055, #6a11cb); color: white; padding: 18px; margin-top: 40px; }
-footer a { color: #ffd86b; }
+footer { background: #111c35; color: white; padding: 18px; margin-top: 40px; }
+footer a { color: #39c9b8; }
+#alerts { max-width: 600px; max-height: 60px; overflow-y: auto; margin: 12px auto; padding: 10px; background: white; border: 1px solid #39c9b8; border-radius: 10px; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -39,9 +35,9 @@ footer a { color: #ffd86b; }
 </section>
 <h2>Explore Events</h2>
 <div id="filters"></div>
+<p id="alerts"></p>
 <div id="list"></div>
 <p id="none" hidden>No events found.</p>
-<p>Hand-picked list, checked on 2 January 2027.</p>
 <dialog id="reg">
   <form method="dialog">
     <h3>Event Registration</h3>
@@ -52,53 +48,150 @@ footer a { color: #ffd86b; }
     <button value="no" formnovalidate>Cancel</button>
   </form>
 </dialog>
-<footer>Contact: <a href="https://github.com/jaganathanflora97-dev/EventScout">EventScout on GitHub</a></footer>
+<footer>
+  <p>Contact: <a href="https://github.com/jaganathanflora97-dev/EventScout">EventScout on GitHub</a></p>
+  <p>Data: <a href="https://fossunited.org">FOSS United</a> (CC BY-SA) and <a href="https://confs.tech">confs.tech</a> (MIT)</p>
+</footer>
+<script src="data.js"></script>
 <script>
-const items = [
-["Workshops","&#129302;","Agentic AI Workshop","Shaastra 2027, IIT Madras","January 4-5, 2027","Chennai","https://shaastra.org/workshops"],
-["Workshops","&#128187;","Python + AI Roadmap","Free webinar, Telugu and English","January 7, 2027","Online","https://coursepaperzacademy.in/webinar/"],
-["Hackathons","&#127760;","Open Agentic Web Challenge","Build for the agentic web","Deadline: January 11, 2027","Online","https://cognizant-agenticweb.devpost.com/"],
-["Hackathons","&#128640;","KAIROS 2027","48-hour hackathon, Sathyabama","Online round closes January 5","Chennai","https://www.kairos2027.in/"],
-["Hackathons","&#128187;","Hackcelerate 27","24-hour hackathon, SRM Ramapuram","January 29-30, 2027","Chennai","https://www.hackcelerate.org/"],
-["Hackathons","&#129302;","Texus 2027","24-hour student hackathon","January 31 - February 1, 2027","Chennai","https://texus27.devfolio.co/overview"],
-["Hackathons","&#128640;","HACK 2027","24-hour hackathon, SIMATS","February 18-19, 2027","Chennai","https://hack2027.in/"],
-["Internships","&#128300;","JNCASR Summer Fellowship","Research internship for students","Deadline: January 15, 2027","Bengaluru","https://www.jncasr.ac.in/node/1259"],
-["Free Courses","&#127891;","freeCodeCamp","Web design and coding","Self-paced","Online, Free","https://www.freecodecamp.org/learn/"],
-["Free Courses","&#127912;","Great Learning Academy","Free courses","Self-paced","Online","https://www.mygreatlearning.com/academy"]
-];
 const $ = id => document.getElementById(id);
-$("list").innerHTML = items.map(p => `<div class="card" data-cat="${p[0]}"><div class="icon">${p[1]}</div><h3>${p[2]}</h3><p>${p[3]}</p><p>&#128197; ${p[4]}</p><p>&#128205; ${p[5]}</p><a href="${p[6]}" target="_blank">Register Now</a></div>`).join("");
+const add = (parent, tag, text, cls) => {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+};
+$("alerts").textContent = changes.length
+  ? "🔔 Recent changes: " + changes.map(c => c[0] + " (" + c[1] + " UTC)").join(", ")
+  : "🔔 No recent changes";
+
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+const stamp = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
+const ymd = d => "" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
 let site = "";
-document.querySelectorAll(".card a").forEach(a => a.onclick = e => {
-  e.preventDefault();
-  site = a.href;
-  $("reg").returnValue = "";
-  $("reg").querySelector("form").reset();
-  $("reg").showModal();
+
+const cards = events.map(row => {
+  const [url, title, date, mode] = row;
+  const endText = row[4] || date;
+  const day = new Date(date.split(",")[0]);
+  const end = new Date(endText.split(",")[0]);
+  let status = "Date unknown";
+  if (!isNaN(day)) status = day > today ? "Upcoming" : end < today ? "Passed" : "Ongoing";
+  if (/cancell?ed/i.test(title)) status = "Cancelled";
+
+  const card = add($("list"), "div", "", "card");
+  card.dataset.status = status;
+  card.dataset.online = mode === "TBA" ? "unknown" : /online/i.test(mode);
+  card.dataset.topic = row[6] || "Unknown";
+  add(card, "div", /code|hack/i.test(title) ? "🚀" : /meetup/i.test(title) ? "🤝" : /foss/i.test(title) ? "💻" : "🎯", "icon");
+  add(card, "h3", title.split("|")[0].trim());
+  add(card, "p", "📅 " + date);
+  add(card, "p", "📍 " + mode);
+  add(card, "p", "⏳ " + status);
+
+  const open = status === "Upcoming" || status === "Ongoing";
+  const more = add(card, "a", open ? "Register Now" : "View event");
+  more.href = url;
+  more.target = "_blank";
+  if (open) more.onclick = e => {
+    e.preventDefault();
+    site = url;
+    $("reg").returnValue = "";
+    $("reg").querySelector("form").reset();
+    $("reg").showModal();
+  };
+
+  const start = new Date(date.replace(",", "") + " GMT+0530");
+  const stop = new Date(endText.replace(",", "") + " GMT+0530");
+  if (isNaN(start) || isNaN(stop)) return card;
+  let when = ["DTSTART:" + stamp(start), ...(stop > start ? ["DTEND:" + stamp(stop)] : [])];
+  if (row[7] === "confstech") {
+    const next = new Date(end);
+    next.setDate(next.getDate() + 1);
+    when = ["DTSTART;VALUE=DATE:" + ymd(day), "DTEND;VALUE=DATE:" + ymd(next)];
+  }
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//EventScout//EN", "BEGIN:VEVENT",
+    "UID:" + url, "DTSTAMP:" + stamp(new Date()), ...when,
+    "SUMMARY:" + title.replace(/[\\;,]/g, "\\$&"), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const cal = add(card, "a", "Add to calendar");
+  cal.href = "data:text/calendar," + encodeURIComponent(ics);
+  cal.download = "event.ics";
+  return card;
 });
+
 $("reg").querySelector("form").onsubmit = e => {
   if (e.submitter.value === "go") window.open(site, "_blank");
 };
-let cat = "All Events";
+
+let filter = "All";
+const pick = document.createElement("select");
 function show() {
   const text = $("search").value.toLowerCase();
-  const cards = [...document.querySelectorAll(".card")];
-  cards.forEach(c => c.hidden = !((cat === "All Events" || c.dataset.cat === cat) && c.textContent.toLowerCase().includes(text)));
+  cards.forEach(card => {
+    const d = card.dataset;
+    const ok = filter === "All"
+      || (filter === "Upcoming" && d.status === "Upcoming")
+      || (filter === "Online" && d.online === "true")
+      || (filter === "In person" && d.online === "false");
+    const topic = pick.selectedIndex === 0 || d.topic === pick.value;
+    card.hidden = !(ok && topic && card.textContent.toLowerCase().includes(text));
+  });
   $("none").hidden = cards.some(c => !c.hidden);
 }
-["All Events","Workshops","Hackathons","Internships","Free Courses"].forEach((name, i) => {
-  const b = document.createElement("button");
-  b.textContent = name;
-  if (!i) b.className = "active";
+["All", "Upcoming", "Online", "In person"].forEach((name, i) => {
+  const b = add($("filters"), "button", name, i ? "" : "active");
   b.onclick = () => {
-    cat = name;
+    filter = name;
     document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("active", x === b));
     show();
   };
-  $("filters").append(b);
 });
+["All topics", ...new Set(events.map(e => e[6] || "Unknown"))].forEach(t => pick.add(new Option(t)));
+$("filters").append(pick);
+pick.onchange = show;
 $("search").oninput = show;
 $("go").onclick = show;
 </script>
+<style>
+#alerts { max-width: 900px; max-height: none; background: linear-gradient(135deg, #111c35, #25536b); color: white; border: 0; padding: 14px; }
+.bell { display: inline-block; font-size: 22px; animation: ring 1.5s infinite; }
+@keyframes ring { 0%, 50%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(18deg); } 20%, 40% { transform: rotate(-18deg); } }
+.row { display: flex; gap: 10px; overflow-x: auto; padding: 10px 0 4px; }
+.chip { flex: 0 0 170px; background: white; color: #111c35; border-left: 5px solid #39c9b8; border-radius: 10px; padding: 10px; text-align: left; }
+.chip small { display: block; margin-top: 6px; color: #25536b; }
+</style>
+<script>
+if (changes.length) {
+  const box = document.getElementById("alerts");
+  box.innerHTML = '<span class="bell">&#128276;</span> <b>What\'s new</b><div class="row"></div>';
+  changes.forEach(c => {
+    const chip = document.createElement("div");
+    chip.className = "chip";
+    chip.textContent = c[0].split("|")[0].trim();
+    const when = document.createElement("small");
+    when.textContent = "Changed on " + new Date(c[1].replace(" ", "T") + "Z").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    chip.append(when);
+    box.querySelector(".row").append(chip);
+  });
+}
+</script>
+<style>
+body { background: linear-gradient(135deg, #fde2ff, #e0f0ff, #dcfff4); min-height: 100vh; }
+.hero { background: linear-gradient(120deg, #6a11cb, #d6249f, #ff7a18); }
+h2 { color: #6a11cb; }
+#go, #filters button, #filters select, .card a { background: linear-gradient(90deg, #6a11cb, #d6249f); color: white; }
+#filters button.active { background: #ff7a18; }
+#filters select option { color: black; }
+#alerts { background: linear-gradient(120deg, #2b1055, #6a11cb); }
+.card { border-top: 6px solid #d6249f; }
+.card:nth-child(5n+2) { border-color: #ff7a18; background: #fff4e8; }
+.card:nth-child(5n+3) { border-color: #11998e; background: #eafff6; }
+.card:nth-child(5n+4) { border-color: #2575fc; background: #ebf3ff; }
+.card:nth-child(5n+5) { border-color: #f7b500; background: #fffbe6; }
+footer { background: linear-gradient(120deg, #2b1055, #6a11cb); }
+footer a { color: #ffd86b; }
+</style>
 </body>
 </html>
