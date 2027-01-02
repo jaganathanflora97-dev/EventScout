@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
@@ -28,7 +28,7 @@ footer a { color: #39c9b8; }
 </head>
 <body>
 <section class="hero">
-  <h1>Discover Amazing Events!</h1>
+  <h1>Your next big idea starts here &#128640;</h1>
   <p>Explore Workshops, Hackathons and Technology Events.</p>
   <input id="search" placeholder="Search your favourite event...">
   <button id="go">Search</button>
@@ -154,5 +154,44 @@ pick.onchange = show;
 $("search").oninput = show;
 $("go").onclick = show;
 </script>
+<style>
+#alerts { max-width: 900px; max-height: none; background: linear-gradient(135deg, #111c35, #25536b); color: white; border: 0; padding: 14px; }
+.bell { display: inline-block; font-size: 22px; animation: ring 1.5s infinite; }
+@keyframes ring { 0%, 50%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(18deg); } 20%, 40% { transform: rotate(-18deg); } }
+.row { display: flex; gap: 10px; overflow-x: auto; padding: 10px 0 4px; }
+.chip { flex: 0 0 170px; background: white; color: #111c35; border-left: 5px solid #39c9b8; border-radius: 10px; padding: 10px; text-align: left; }
+.chip small { display: block; margin-top: 6px; color: #25536b; }
+</style>
+<script>
+if (changes.length) {
+  const box = document.getElementById("alerts");
+  box.innerHTML = '<span class="bell">&#128276;</span> <b>What\'s new</b><div class="row"></div>';
+  changes.forEach(c => {
+    const chip = document.createElement("div");
+    chip.className = "chip";
+    chip.textContent = c[0].split("|")[0].trim();
+    const when = document.createElement("small");
+    when.textContent = "Changed on " + new Date(c[1].replace(" ", "T") + "Z").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    chip.append(when);
+    box.querySelector(".row").append(chip);
+  });
+}
+</script>
+<style>
+body { background: linear-gradient(135deg, #fde2ff, #e0f0ff, #dcfff4); min-height: 100vh; }
+.hero { background: linear-gradient(120deg, #6a11cb, #d6249f, #ff7a18); }
+h2 { color: #6a11cb; }
+#go, #filters button, #filters select, .card a { background: linear-gradient(90deg, #6a11cb, #d6249f); color: white; }
+#filters button.active { background: #ff7a18; }
+#filters select option { color: black; }
+#alerts { background: linear-gradient(120deg, #2b1055, #6a11cb); }
+.card { border-top: 6px solid #d6249f; }
+.card:nth-child(5n+2) { border-color: #ff7a18; background: #fff4e8; }
+.card:nth-child(5n+3) { border-color: #11998e; background: #eafff6; }
+.card:nth-child(5n+4) { border-color: #2575fc; background: #ebf3ff; }
+.card:nth-child(5n+5) { border-color: #f7b500; background: #fffbe6; }
+footer { background: linear-gradient(120deg, #2b1055, #6a11cb); }
+footer a { color: #ffd86b; }
+</style>
 </body>
 </html>
